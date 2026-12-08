@@ -146,6 +146,10 @@ section[id]{scroll-margin-top:84px}
 .chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.8rem}
 .chips li{padding:.42rem .85rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:.9rem;font-weight:500}
 .aside-note{color:var(--muted);font-size:.92rem;line-height:1.55}
+.portrait{position:relative;margin:0 0 1.6rem;max-width:260px;aspect-ratio:1;border-radius:var(--radius);overflow:hidden;border:1px solid var(--line);background:var(--surface-2)}
+.portrait img{width:100%;height:100%;object-fit:cover;transition:transform .8s var(--ease)}
+.portrait:hover img{transform:scale(1.04)}
+.portrait::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px var(--line);pointer-events:none}
 .aside-note b{display:block;margin-bottom:.5rem;color:var(--text)}
 
 /* focus cards */
@@ -326,6 +330,7 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
       </div>
       <div class="section-body">
         <aside class="aside-note reveal">
+          <figure class="portrait"><img src="assets/emin.jpg" alt="Muhammed Emin Ozturk at his desk, in front of a monitor full of code" width="720" height="720" loading="lazy"></figure>
           <b>Research interests</b>
           High-performance computing, GPU optimization, deep learning systems, fault tolerance, computer architecture, and performance portability.
         </aside>

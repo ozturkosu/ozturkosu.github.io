@@ -3,11 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Muhammed Emin Ozturk — GPU Performance Engineering for AI &amp; HPC</title>
-<meta name="description" content="Muhammed Emin Ozturk is an MTS Software Engineer at AMD working on GPU kernel performance for AI and HPC: GEMM kernel selection and scheduling, profiling, and roofline analysis.">
+<title>Muhammed Emin Ozturk — Member of Technical Staff at AMD · GPU Performance Engineering</title>
+<meta name="description" content="Muhammed Emin Ozturk is a Member of Technical Staff at AMD, developing HIP kernels for ML libraries (MIOpen, Composable Kernel) on the ROCm platform, and a Ph.D. candidate in HPC at the University of Utah.">
 <meta property="og:title" content="Muhammed Emin Ozturk — GPU Performance Engineering">
-<meta property="og:description" content="MTS Software Engineer at AMD. GPU kernels, performance analysis, and high-performance computing research.">
-<meta property="og:type" content="website">
+<meta property="og:description" content="Member of Technical Staff at AMD. GPU kernels for ML libraries, performance analysis, and high-performance computing research.">
+<meta property="og:type" content="profile">
+<meta property="og:url" content="https://ozturkosu.github.io/">
+<meta property="og:image" content="https://ozturkosu.github.io/assets/emin.jpg">
+<meta name="twitter:card" content="summary">
+<meta name="author" content="Muhammed Emin Ozturk">
+<link rel="canonical" href="https://ozturkosu.github.io/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Muhammed Emin Ozturk", "alternateName": ["M. Emin Ozturk", "Emin Ozturk", "Muhammed Emin Öztürk"], "url": "https://ozturkosu.github.io/", "image": "https://ozturkosu.github.io/assets/emin.jpg", "jobTitle": "Member of Technical Staff", "worksFor": {"@type": "Organization", "name": "AMD", "url": "https://www.amd.com/"}, "alumniOf": [{"@type": "CollegeOrUniversity", "name": "University of Utah"}, {"@type": "CollegeOrUniversity", "name": "The Ohio State University"}, {"@type": "CollegeOrUniversity", "name": "Bilkent University"}], "address": {"@type": "PostalAddress", "addressLocality": "Santa Clara", "addressRegion": "CA", "addressCountry": "US"}, "knowsAbout": ["High-performance computing", "GPU kernel optimization", "GEMM", "ROCm", "Tensor contractions", "Performance portability", "Fault tolerance", "Deep learning systems"], "sameAs": ["https://www.linkedin.com/in/muhammed-emin-ozturk-11263944/", "https://github.com/ozturkosu", "https://scholar.google.com/citations?user=O7ipWT8AAAAJ", "https://orcid.org/0009-0001-3400-4195"]}</script>
 <meta name="theme-color" content="#0B0C0E">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0C0E'/%3E%3Crect x='6' y='6' width='8' height='8' rx='2' fill='%23FF6A3D'/%3E%3Crect x='18' y='6' width='8' height='8' rx='2' fill='%23ECEAE4' opacity='.35'/%3E%3Crect x='6' y='18' width='8' height='8' rx='2' fill='%23ECEAE4' opacity='.35'/%3E%3Crect x='18' y='18' width='8' height='8' rx='2' fill='%23FFC24B'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -175,6 +181,12 @@ section[id]{scroll-margin-top:84px}
 .tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:auto;padding-top:.4rem}
 .tags li{padding:.2rem .55rem;border-radius:6px;background:var(--surface-2);color:var(--muted);font-family:var(--mono);font-size:.72rem}
 
+.minis{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.mini{padding:1.3rem 1.4rem;border:1px solid var(--line);border-radius:16px;transition:border-color .25s,background .25s}
+.mini:hover{border-color:var(--line-strong);background:var(--surface)}
+.mini .mono{color:var(--accent-text);margin-bottom:.7rem;font-size:.72rem}
+.mini h3{font-size:1.15rem;line-height:1.2;margin-bottom:.5rem}
+.mini p:last-child{margin:0;color:var(--muted);font-size:.93rem;line-height:1.5}
 /* publications */
 .pubs{border-top:1px solid var(--line)}
 .pub{display:grid;grid-template-columns:4.5rem minmax(0,1fr) auto;gap:1.2rem;align-items:start;padding:1.5rem .2rem;border-bottom:1px solid var(--line);transition:background .25s,padding .35s var(--ease)}
@@ -192,7 +204,7 @@ section[id]{scroll-margin-top:84px}
 
 /* timeline */
 .timeline{position:relative}
-.tl{position:relative;display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:1.5rem;padding:0 0 2.2rem 1.6rem;border-left:1px solid var(--line)}
+.tl{position:relative;display:grid;grid-template-columns:10.5rem minmax(0,1fr);gap:1.5rem;padding:0 0 2.2rem 1.6rem;border-left:1px solid var(--line)}
 .tl:last-child{padding-bottom:0}
 .tl::before{content:"";position:absolute;left:-5px;top:.45rem;width:9px;height:9px;border-radius:2.5px;background:var(--surface-2);border:1px solid var(--line-strong)}
 .tl.now::before{background:var(--accent);border-color:var(--accent)}
@@ -231,7 +243,7 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
   .hero-grid{grid-template-columns:1fr}
   .section-head,.section-body{grid-template-columns:1fr;gap:1rem}
   .section-body > :only-child,.full{grid-column:1}
-  .cards{grid-template-columns:1fr 1fr}
+  .cards,.minis{grid-template-columns:1fr 1fr}
   .links{grid-template-columns:1fr 1fr}
   .facts{grid-template-columns:1fr 1fr}
   .fact:nth-child(3){border-left:0}
@@ -239,7 +251,7 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
 }
 @media (max-width:640px){
   body{font-size:1rem}
-  .cards,.projects{grid-template-columns:1fr}
+  .cards,.projects,.minis{grid-template-columns:1fr}
   .card.wide{grid-column:auto}
   .pub{grid-template-columns:1fr;gap:.5rem}
   .pub-kind{justify-self:start}
@@ -278,7 +290,7 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
     <nav class="nav" aria-label="Primary">
       <a href="#about">About</a>
       <a href="#focus">Focus</a>
-      <a href="#projects">Open source</a>
+      <a href="#projects">Projects</a>
       <a href="#publications">Publications</a>
       <a href="#background">Background</a>
     </nav>
@@ -297,9 +309,9 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
     <div class="wrap">
       <div class="hero-grid">
         <div>
-          <p class="status mono reveal"><i aria-hidden="true"></i>MTS Software Engineer · AMD · Santa Clara, CA</p>
+          <p class="status mono reveal"><i aria-hidden="true"></i>Member of Technical Staff · AMD · Santa Clara, CA</p>
           <h1 class="reveal" style="--d:.06s">GPU performance engineering for <span>AI &amp; HPC</span></h1>
-          <p class="hero-lede reveal" style="--d:.12s">I'm <strong>Muhammed Emin Ozturk</strong>. I work on making GPU kernels fast: GEMM kernel selection and scheduling, performance profiling, and roofline analysis on AMD Instinct GPUs, with a research background in high-performance computing.</p>
+          <p class="hero-lede reveal" style="--d:.12s">I'm <strong>Muhammed Emin Ozturk</strong>. I develop HIP kernels for ML libraries (MIOpen and Composable Kernel) on AMD's ROCm platform, and I'm a Ph.D. candidate at the University of Utah researching HPC and AI kernels on accelerators.</p>
           <div class="hero-cta reveal" style="--d:.18s">
             <a class="btn btn-primary" href="#publications">Read my research</a>
             <a class="btn btn-ghost" href="https://github.com/ozturkosu" target="_blank" rel="noopener">GitHub <svg aria-hidden="true"><use href="#i-out"/></svg></a>
@@ -314,9 +326,9 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
       </div>
 
       <dl class="facts reveal">
-        <div class="fact"><dt class="mono">Now</dt><dd>AMD<small>MTS Software Engineer</small></dd></div>
+        <div class="fact"><dt class="mono">Now</dt><dd>AMD<small>Member of Technical Staff, ML Framework</small></dd></div>
         <div class="fact"><dt class="mono">Research</dt><dd>6 publications<small>IPDPS, ISC, HiPC, SC</small></dd></div>
-        <div class="fact"><dt class="mono">Graduate school</dt><dd>Utah · Ohio State<small>Computer Science</small></dd></div>
+        <div class="fact"><dt class="mono">Ph.D. candidate</dt><dd>University of Utah<small>Computer Science, with Prof. P. Sadayappan</small></dd></div>
         <div class="fact"><dt class="mono">Internships</dt><dd>IBM Research · Intel AI<small>Berkeley Lab · AMD Research</small></dd></div>
       </dl>
     </div>
@@ -335,11 +347,11 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
           High-performance computing, GPU optimization, deep learning systems, fault tolerance, computer architecture, and performance portability.
         </aside>
         <div class="about-text reveal" style="--d:.08s">
-          <p class="lead">I'm an MTS Software Engineer at AMD, where I focus on the performance of GPU kernels that sit underneath modern AI workloads.</p>
-          <p>My graduate research was in high-performance computing. At The Ohio State University I worked with Prof. Gagan Agrawal in the Data-Intensive and High-Performance Computing Research Group on detecting soft errors in iterative solvers. I then moved to the University of Utah to work with Prof. P. Sadayappan on performance portability and tensor computations on accelerators.</p>
-          <p>Along the way I interned at IBM T. J. Watson Research Center, Intel AI, Lawrence Berkeley National Laboratory, and AMD Research. I hold a B.S. in Computer Engineering from Bilkent University.</p>
+          <p class="lead">I'm a Member of Technical Staff at AMD on the ML Framework team, where I develop HIP kernels for ML libraries such as MIOpen and Composable Kernel on the ROCm platform.</p>
+          <p>I'm also a Ph.D. candidate in Computer Science at the University of Utah, working with Prof. P. Sadayappan. My research is about developing and optimizing HPC and AI kernels across platforms and frameworks, including Kokkos, SYCL, and the Cerebras CS-2 AI accelerator. I began my Ph.D. at The Ohio State University with Prof. Gagan Agrawal, working on soft-error detection in iterative solvers.</p>
+          <p>Along the way I've worked with IBM Research, Intel AI, Lawrence Berkeley National Laboratory, and AMD Research. I hold a B.S. from Bilkent University.</p>
           <ul class="chips" aria-label="Topics">
-            <li>GEMM kernels</li><li>Kernel scheduling</li><li>Roofline analysis</li><li>ROCm</li><li>Tensor contractions</li><li>Soft-error detection</li><li>Distributed training</li>
+            <li>HIP / CUDA kernels</li><li>MIOpen</li><li>Composable Kernel</li><li>ROCm</li><li>Tensor contractions</li><li>Kokkos &amp; SYCL</li><li>Cerebras CS-2</li><li>Soft-error detection</li>
           </ul>
         </div>
       </div>
@@ -368,8 +380,8 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
         <article class="card reveal">
           <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.500"/><circle cx="18" cy="6" r="2.500"/><circle cx="12" cy="18" r="2.500"/><path d="M8 7.500 11 15.500M16 7.500 13 15.500M8.500 6h7"/></svg></span>
           <p class="mono">Portability</p>
-          <h3>Performance portability</h3>
-          <p>A performance portability study built on tensor contraction benchmarks, published at IPDPSW 2023.</p>
+          <h3>Portable tensor kernels</h3>
+          <p>Tensor contraction kernels on GPUs for Kokkos and SYCL, with architecture-aware tuning for NVIDIA, AMD, and Intel accelerators.</p>
         </article>
         <article class="card reveal" style="--d:.06s">
           <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.500 3.200 7.700 8 9 4.800-1.300 8-4.500 8-9V6l-8-3Z"/><path d="m9 12 2.200 2.200L15.200 10"/></svg></span>
@@ -380,8 +392,8 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
         <article class="card reveal" style="--d:.12s">
           <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1.500"/><rect x="3" y="14" width="18" height="6" rx="1.500"/><path d="M7 7h.01M7 17h.01"/></svg></span>
           <p class="mono">ML systems</p>
-          <h3>Distributed training</h3>
-          <p>Distributed BERT pre-training and fine-tuning with Intel-optimized TensorFlow on Xeon Scalable processors.</p>
+          <h3>ML on novel hardware</h3>
+          <p>Transformer kernels for the Cerebras CS-2 accelerator, compressing Transformers with tensor factorizations, and distributed BERT training on Xeon.</p>
         </article>
       </div>
     </div>
@@ -390,9 +402,10 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
   <section class="section" id="projects">
     <div class="wrap">
       <div class="section-head reveal">
-        <p class="mono"><b>03</b> / Open source</p>
-        <h2>Tools I've built</h2>
+        <p class="mono"><b>03</b> / Projects</p>
+        <h2>Tools &amp; research projects</h2>
       </div>
+      <p class="subhead mono reveal">Open source</p>
       <div class="projects">
         <a class="project reveal" href="https://github.com/ozturkosu/per_opt" target="_blank" rel="noopener">
           <div class="project-top mono"><span>Python · GitHub</span><svg aria-hidden="true"><use href="#i-out"/></svg></div>
@@ -406,6 +419,39 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
           <p>An agent skill, with scripts and docs, for running correctness and coverage sweeps of the CK-Tile TileEngine to Dispatcher bridge on AMD GPUs, driven by real production GEMM shapes captured from hipBLASLt.</p>
           <ul class="tags"><li>CK-Tile</li><li>hipBLASLt</li><li>GEMM</li><li>AI agents</li></ul>
         </a>
+      </div>
+      <p class="subhead mono reveal" style="margin-top:3rem">Research &amp; course projects · The Ohio State University</p>
+      <div class="minis">
+        <article class="mini reveal">
+          <p class="mono">2017 – 2018 · Research</p>
+          <h3>Soft-error detection in Conjugate Gradient</h3>
+          <p>Detection techniques built on a monotonically decreasing quantity plus heuristics, with a better F-score and lower runtime overhead than two existing methods. Published at HiPC 2018.</p>
+        </article>
+        <article class="mini reveal" style="--d:.06s">
+          <p class="mono">From 2016 · Research</p>
+          <h3>Soft errors in cache structures</h3>
+          <p>Evaluating how silent data corruption in caches affects iterative linear algebra solvers, using a fault-injection model built in gem5.</p>
+        </article>
+        <article class="mini reveal" style="--d:.12s">
+          <p class="mono">Oct – Dec 2018 · Deep learning</p>
+          <h3>Error propagation in DNN accelerators</h3>
+          <p>Studying the soft-error vulnerability of deep neural network applications and hardware accelerators, as a basis for handling those errors.</p>
+        </article>
+        <article class="mini reveal">
+          <p class="mono">Oct – Dec 2018 · GPU computing</p>
+          <h3>Parallel bitwise operations in CUDA</h3>
+          <p>A toolkit for parallel bitwise operations on bitmap indexes that works directly on compressed bit-vectors.</p>
+        </article>
+        <article class="mini reveal" style="--d:.06s">
+          <p class="mono">Sep – Nov 2017 · Architecture</p>
+          <h3>Branch prediction toolkit</h3>
+          <p>Branch predictors for a class championship, evolved from PPM to TAGE to L-TAGE.</p>
+        </article>
+        <article class="mini reveal" style="--d:.12s">
+          <p class="mono">Feb – Apr 2018 · Machine learning</p>
+          <h3>Yelp review classification</h3>
+          <p>Classifying Yelp user reviews as positive or negative.</p>
+        </article>
       </div>
     </div>
   </section>
@@ -491,22 +537,81 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
           <p class="subhead mono reveal">Experience</p>
           <div class="timeline">
             <article class="tl now reveal">
-              <span class="tl-when mono">Present</span>
+              <span class="tl-when mono">Aug 2024 – Now</span>
               <div>
                 <h3>AMD</h3>
-                <p class="tl-role">MTS Software Engineer · Santa Clara, CA</p>
-                <p>GPU kernel performance for AI workloads: GEMM kernel selection and scheduling, profiling, and roofline analysis on AMD Instinct GPUs.</p>
+                <p class="tl-role">Member of Technical Staff, ML Framework · Santa Clara, CA</p>
+                <p>Developing HIP kernels for ML libraries (MIOpen, Composable Kernel) on the ROCm platform.</p>
               </div>
             </article>
             <article class="tl reveal">
-              <span class="tl-when mono">Internships</span>
+              <span class="tl-when mono">May – Aug 2024</span>
               <div>
-                <h3>Research internships</h3>
+                <h3>AMD Research</h3>
+                <p class="tl-role">Ph.D. Researcher (internship) · Santa Clara, CA</p>
+                <p>Explored hardware/software co-design techniques to improve GPU performance and power efficiency on key computational kernels for large language models and HPC.</p>
+              </div>
+            </article>
+            <article class="tl reveal">
+              <span class="tl-when mono">Aug 2023 – May 2024</span>
+              <div>
+                <h3>AMD</h3>
+                <p class="tl-role">Co-Op Software Development Engineer, ML Framework · Austin, TX (remote)</p>
+                <p>Designed and optimized HIP kernels for the MIOpen framework, and researched ML runtime efficiency and reliability.</p>
+              </div>
+            </article>
+            <article class="tl reveal">
+              <span class="tl-when mono">May 2023 – May 2025</span>
+              <div>
+                <h3>Lawrence Berkeley National Laboratory</h3>
+                <p class="tl-role">Research Affiliate (2024 – 2025) · Research Assistant Intern (summer 2023) · PASSION Lab</p>
+                <p>Optimized tensor contractions for Lattice QCD and nuclear physics applications, scheduling contraction trees across multiple GPUs, with Aydın Buluç and Oguz Selvitopi.</p>
+              </div>
+            </article>
+            <article class="tl reveal">
+              <span class="tl-when mono">Aug 2020 – Now</span>
+              <div>
+                <h3>University of Utah</h3>
+                <p class="tl-role">Research Assistant · Salt Lake City, UT</p>
                 <ul class="tl-list">
-                  <li><span><b>AMD Research</b></span></li>
-                  <li><span><b>Lawrence Berkeley National Laboratory</b></span></li>
-                  <li><span><b>Intel AI</b> · Deep Learning Engineer Technical Intern, summer 2020. Distributed BERT training with the Intel TensorFlow team; presented as a research poster at SC20.</span></li>
-                  <li><span><b>IBM T. J. Watson Research Center</b> · Graduate research intern, summer 2019.</span></li>
+                  <li><span><b>Tensor contraction kernels on GPUs</b> for the Kokkos and SYCL frameworks, in CUDA and HIP, with architecture-aware tuning.</span></li>
+                  <li><span><b>ML kernels for the Cerebras CS-2</b> AI accelerator, written in its dataflow language CSL, targeting Transformer models.</span></li>
+                  <li><span><b>Compressing Transformers</b> with tensor factorizations such as tensor networks and tensor-train decomposition.</span></li>
+                </ul>
+              </div>
+            </article>
+            <article class="tl reveal">
+              <span class="tl-when mono">May – Aug 2020</span>
+              <div>
+                <h3>Intel</h3>
+                <p class="tl-role">Deep Learning Engineer Intern, Intel AI · Santa Clara, CA</p>
+                <p>Distributed BERT pre-training and fine-tuning with the Intel AI TensorFlow team; presented as a research poster at SC20.</p>
+              </div>
+            </article>
+            <article class="tl reveal">
+              <span class="tl-when mono">May – Aug 2019</span>
+              <div>
+                <h3>IBM T. J. Watson Research Center</h3>
+                <p class="tl-role">Graduate Research Intern · Yorktown Heights, NY</p>
+                <p>Designed a scheduler for graph-based stream processing applications on Kubernetes-based IBM Streams.</p>
+              </div>
+            </article>
+            <article class="tl reveal">
+              <span class="tl-when mono">Aug 2016 – May 2020</span>
+              <div>
+                <h3>The Ohio State University</h3>
+                <p class="tl-role">Graduate Research Assistant · Graduate Teaching Assistant · Columbus, OH</p>
+                <p>Research in the Data-Intensive and High-Performance Computing Research Group with Prof. Gagan Agrawal. Taught C++ Object-Oriented Programming (CSE 4252) and Unix Programming (CSE 4251).</p>
+              </div>
+            </article>
+            <article class="tl reveal">
+              <span class="tl-when mono">2014 – 2015</span>
+              <div>
+                <h3>Undergraduate internships</h3>
+                <ul class="tl-list">
+                  <li><span><b>University of California, Santa Barbara</b> · Summer research intern at KocLab with Prof. Çetin Kaya Koç, 2015.</span></li>
+                  <li><span><b>Michigan State University</b> · Summer research intern with Prof. Hasan Metin Aktulga, 2015. Thread-parallel molecular dynamics (miniMD) on Intel Xeon Phi.</span></li>
+                  <li><span><b>Microsoft Turkey</b> · Summer intern, Windows Phone development, 2014.</span></li>
                 </ul>
               </div>
             </article>
@@ -515,33 +620,35 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
           <p class="subhead mono reveal">Education</p>
           <div class="timeline">
             <article class="tl reveal">
-              <span class="tl-when mono">Graduate</span>
+              <span class="tl-when mono">2020 – Dec 2026</span>
               <div>
                 <h3>University of Utah</h3>
-                <p class="tl-role">Doctoral research, Computer Science · Kahlert School of Computing</p>
-                <p>Research assistant with Prof. P. Sadayappan. Performance portability, tensor contractions, and scheduling on accelerators.</p>
+                <p class="tl-role">Ph.D., Computer Science · Kahlert School of Computing</p>
+                <p>Ph.D. candidate, advised by Prof. P. Sadayappan.</p>
               </div>
             </article>
             <article class="tl reveal">
-              <span class="tl-when mono">Graduate</span>
+              <span class="tl-when mono">2016 – 2020</span>
               <div>
                 <h3>The Ohio State University</h3>
-                <p class="tl-role">Ph.D. student, Computer Science and Engineering</p>
-                <p>Graduate research assistant with Prof. Gagan Agrawal in the Data-Intensive and High-Performance Computing Research Group. Soft-error detection in iterative solvers.</p>
+                <p class="tl-role">Ph.D. program, Computer Science and Engineering</p>
+                <p>Advised by Prof. Gagan Agrawal; transferred to the University of Utah.</p>
               </div>
             </article>
             <article class="tl reveal">
-              <span class="tl-when mono">Undergraduate</span>
+              <span class="tl-when mono">2012 – 2016</span>
               <div>
                 <h3>Bilkent University</h3>
                 <p class="tl-role">B.S., Computer Engineering · Ankara, Turkey</p>
-                <p>Senior-year research internships at Michigan State University (thread-parallel molecular dynamics on Intel Xeon Phi with Prof. Hasan Metin Aktulga) and the University of California, Santa Barbara.</p>
+                <p>Full tuition-waiver merit scholarship with stipend. Exchange semester in Computer Science at the National University of Singapore, 2015.</p>
               </div>
             </article>
           </div>
 
-          <p class="subhead mono reveal">Service</p>
+          <p class="subhead mono reveal">Honors &amp; service</p>
           <ul class="tl-list reveal">
+            <li><span><b>GRA/GTA Fellowship</b> · The Ohio State University, 2016</span></li>
+            <li><span><b>Merit scholarship</b> · Bilkent University, full tuition waiver with stipend; ranked in the top 0.1% in the national university entrance exam</span></li>
             <li><span><b>CGO 2024</b> · Artifact Evaluation Committee member</span></li>
             <li><span><b>SC19</b> · Student volunteer</span></li>
             <li><span><b>MICRO 2019</b> · Volunteer</span></li>
@@ -558,7 +665,7 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
         <h2>Let's talk performance.</h2>
         <p>The best way to reach me is LinkedIn. You can also find my code on GitHub and my papers on Google Scholar.</p>
         <div class="links">
-          <a class="link" href="https://www.linkedin.com/in/m-emin-ozturk-11263944/" target="_blank" rel="noopener"><span class="link-top mono"><span>01</span><svg aria-hidden="true"><use href="#i-out"/></svg></span><span><strong>LinkedIn</strong><small>m-emin-ozturk</small></span></a>
+          <a class="link" href="https://www.linkedin.com/in/muhammed-emin-ozturk-11263944/" target="_blank" rel="noopener"><span class="link-top mono"><span>01</span><svg aria-hidden="true"><use href="#i-out"/></svg></span><span><strong>LinkedIn</strong><small>muhammed-emin-ozturk</small></span></a>
           <a class="link" href="https://github.com/ozturkosu" target="_blank" rel="noopener"><span class="link-top mono"><span>02</span><svg aria-hidden="true"><use href="#i-out"/></svg></span><span><strong>GitHub</strong><small>@ozturkosu</small></span></a>
           <a class="link" href="https://scholar.google.com/citations?user=O7ipWT8AAAAJ" target="_blank" rel="noopener"><span class="link-top mono"><span>03</span><svg aria-hidden="true"><use href="#i-out"/></svg></span><span><strong>Google Scholar</strong><small>Publications</small></span></a>
           <a class="link" href="https://orcid.org/0009-0001-3400-4195" target="_blank" rel="noopener"><span class="link-top mono"><span>04</span><svg aria-hidden="true"><use href="#i-out"/></svg></span><span><strong>ORCID</strong><small>0009-0001-3400-4195</small></span></a>

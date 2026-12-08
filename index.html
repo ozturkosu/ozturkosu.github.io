@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Muhammed Emin Ozturk — GPU Performance Engineering for AI &amp; HPC</title>
+<meta name="description" content="Muhammed Emin Ozturk is an MTS Software Engineer at AMD working on GPU kernel performance for AI and HPC: GEMM kernel selection and scheduling, profiling, and roofline analysis.">
+<meta property="og:title" content="Muhammed Emin Ozturk — GPU Performance Engineering">
+<meta property="og:description" content="MTS Software Engineer at AMD. GPU kernels, performance analysis, and high-performance computing research.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#0B0C0E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B0C0E'/%3E%3Crect x='6' y='6' width='8' height='8' rx='2' fill='%23FF6A3D'/%3E%3Crect x='18' y='6' width='8' height='8' rx='2' fill='%23ECEAE4' opacity='.35'/%3E%3Crect x='6' y='18' width='8' height='8' rx='2' fill='%23ECEAE4' opacity='.35'/%3E%3Crect x='18' y='18' width='8' height='8' rx='2' fill='%23FFC24B'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('meo-theme');if(t==='dark'||t==='light')d.setAttribute('data-theme',t)}catch(e){}})()</script>
+<style>
+:root{
+  --radius:20px;
+  --ease:cubic-bezier(.2,.7,.2,1);
+  --display:"Bricolage Grotesque","Avenir Next","Segoe UI",system-ui,sans-serif;
+  --sans:"IBM Plex Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0B0C0E;
+  --bg-glass:rgba(11,12,14,.78);
+  --surface:#131519;
+  --surface-2:#1B1E24;
+  --text:#ECEAE4;
+  --muted:#9C9FA8;
+  --line:rgba(236,234,228,.1);
+  --line-strong:rgba(236,234,228,.24);
+  --accent:#FF6A3D;
+  --accent-2:#FFC24B;
+  --accent-text:#FF8259;
+  --on-accent:#140A06;
+  --cell:rgba(236,234,228,.055);
+  --glow:rgba(255,106,61,.16);
+  --shadow:rgba(0,0,0,.6);
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#F4F2EC;
+  --bg-glass:rgba(244,242,236,.82);
+  --surface:#FFFFFF;
+  --surface-2:#E9E6DD;
+  --text:#14161A;
+  --muted:#5A5D66;
+  --line:rgba(20,22,26,.12);
+  --line-strong:rgba(20,22,26,.3);
+  --accent:#E2501F;
+  --accent-2:#D08A00;
+  --accent-text:#B63C12;
+  --on-accent:#FFFFFF;
+  --cell:rgba(20,22,26,.06);
+  --glow:rgba(226,80,31,.12);
+  --shadow:rgba(20,22,26,.25);
+}
+.theme-anim,.theme-anim *,.theme-anim *::before,.theme-anim *::after{transition:background-color .4s ease,color .4s ease,border-color .4s ease!important}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);font-size:1.0625rem;line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;overflow-x:hidden}
+img,svg,canvas{display:block;max-width:100%}
+a{color:inherit}
+p{margin:0 0 1em}
+ul,ol{margin:0;padding:0;list-style:none}
+h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.05;letter-spacing:-.025em;margin:0}
+::selection{background:var(--accent);color:var(--on-accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1160px,100% - 2.5rem);margin-inline:auto}
+.mono{font-family:var(--mono);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase}
+.skip{position:absolute;left:1rem;top:-4rem;z-index:200;background:var(--accent);color:var(--on-accent);padding:.6rem 1rem;border-radius:8px;transition:top .2s}
+.skip:focus{top:1rem}
+section[id]{scroll-margin-top:84px}
+.section{padding:clamp(4rem,8vw,7rem) 0;border-top:1px solid var(--line)}
+.section-head{display:grid;grid-template-columns:minmax(0,.34fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,4rem);align-items:baseline;margin-bottom:clamp(2rem,4vw,3.5rem)}
+.section-head .mono{color:var(--muted)}
+.section-head .mono b{color:var(--accent-text);font-weight:500}
+.section-head h2{font-size:clamp(2rem,4.4vw,3.4rem);max-width:18ch}
+.section-body{display:grid;grid-template-columns:minmax(0,.34fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,4rem)}
+.section-body > :only-child,.full{grid-column:2}
+.js .reveal{opacity:0;transform:translateY(20px);transition:opacity .8s var(--ease) var(--d,0s),transform .8s var(--ease) var(--d,0s)}
+.js .reveal.in{opacity:1;transform:none}
+
+/* header */
+.site-header{position:sticky;top:0;z-index:50;background:var(--bg-glass);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);border-bottom:1px solid transparent;transition:border-color .3s}
+.site-header.scrolled{border-color:var(--line)}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;height:68px}
+.brand{display:flex;align-items:center;gap:.7rem;text-decoration:none;font-family:var(--display);font-weight:600;font-size:1.05rem;letter-spacing:-.01em}
+.brand-mark{display:grid;grid-template-columns:repeat(2,9px);gap:3px}
+.brand-mark i{width:9px;height:9px;border-radius:2.5px;background:var(--line-strong);transition:background .3s}
+.brand-mark i:nth-child(1){background:var(--accent)}
+.brand-mark i:nth-child(4){background:var(--accent-2)}
+.brand:hover .brand-mark i:nth-child(2){background:var(--accent-2)}
+.brand:hover .brand-mark i:nth-child(3){background:var(--accent)}
+.nav{display:flex;gap:clamp(1rem,2.2vw,1.9rem)}
+.nav a{position:relative;padding:.4rem 0;font-size:.92rem;font-weight:500;color:var(--muted);text-decoration:none;transition:color .2s}
+.nav a:hover,.nav a.active{color:var(--text)}
+.nav a.active::before{content:"";position:absolute;left:-.7rem;top:50%;width:5px;height:5px;margin-top:-2.5px;border-radius:1.5px;background:var(--accent)}
+.header-actions{display:flex;align-items:center;gap:.5rem}
+.icon-btn{width:40px;height:40px;display:grid;place-items:center;padding:0;border-radius:10px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+.icon-btn:hover{border-color:var(--line-strong);background:var(--surface)}
+.icon-btn svg{grid-area:1/1;width:18px;height:18px;transition:transform .5s var(--ease),opacity .3s}
+[data-theme="dark"] .i-moon,[data-theme="light"] .i-sun{opacity:0;transform:rotate(90deg) scale(.5)}
+.btn{display:inline-flex;align-items:center;gap:.55rem;padding:.85rem 1.3rem;border-radius:12px;border:1px solid transparent;font:600 .97rem/1.1 var(--sans);text-decoration:none;cursor:pointer;transition:transform .25s var(--ease),background .2s,border-color .2s,color .2s}
+.btn svg{width:17px;height:17px;transition:transform .25s var(--ease)}
+.btn:hover svg{transform:translate(2px,-2px)}
+.btn-primary{background:var(--accent);color:var(--on-accent)}
+.btn-primary:hover{transform:translateY(-2px)}
+.btn-ghost{border-color:var(--line-strong)}
+.btn-ghost:hover{background:var(--surface)}
+.btn-sm{padding:.6rem .95rem;font-size:.88rem;border-radius:10px}
+
+/* hero */
+.hero{position:relative;padding:clamp(3rem,7vw,6rem) 0 clamp(3rem,6vw,5rem);overflow:hidden}
+.hero::before{content:"";position:absolute;right:-10%;top:-30%;width:70vw;height:70vw;max-width:900px;max-height:900px;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent);pointer-events:none}
+.hero-grid{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(2rem,5vw,4.5rem);align-items:center}
+.status{display:inline-flex;align-items:center;gap:.6rem;padding:.4rem .8rem .4rem .65rem;border:1px solid var(--line);border-radius:999px;color:var(--muted);margin-bottom:1.6rem}
+.status i{width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 0 var(--accent);animation:pulse 2.4s ease-out infinite}
+@keyframes pulse{to{box-shadow:0 0 0 9px transparent}}
+.hero h1{font-size:clamp(2.7rem,6.6vw,5.4rem);font-weight:650;letter-spacing:-.04em;line-height:.98;margin-bottom:1.5rem}
+.hero h1 span{background:linear-gradient(100deg,var(--accent),var(--accent-2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-lede{font-size:clamp(1.08rem,1.5vw,1.25rem);line-height:1.6;color:var(--muted);max-width:35rem;margin-bottom:2rem}
+.hero-lede strong{color:var(--text);font-weight:600}
+.hero-cta{display:flex;flex-wrap:wrap;gap:.7rem}
+.panel{position:relative;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:0 40px 80px -50px var(--shadow);overflow:hidden}
+.panel-bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.75rem 1rem;border-bottom:1px solid var(--line);color:var(--muted)}
+.panel-dots{display:flex;gap:6px}
+.panel-dots i{width:9px;height:9px;border-radius:50%;background:var(--line-strong)}
+.panel-body{padding:1rem}
+.panel canvas{width:100%;aspect-ratio:16/11;border-radius:10px}
+.panel-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 1rem;padding:.75rem 1rem;border-top:1px solid var(--line);color:var(--muted)}
+.panel-foot b{color:var(--accent-text);font-weight:500}
+.facts{position:relative;display:grid;grid-template-columns:repeat(4,1fr);margin-top:clamp(3rem,6vw,5rem);border:1px solid var(--line);border-radius:var(--radius);background:var(--surface)}
+.fact{padding:1.4rem 1.5rem}
+.fact + .fact{border-left:1px solid var(--line)}
+.fact dt{color:var(--muted);margin-bottom:.5rem}
+.fact dd{margin:0;font-family:var(--display);font-weight:600;font-size:1.25rem;letter-spacing:-.015em;line-height:1.2}
+.fact dd small{display:block;margin-top:.2rem;font:400 .88rem/1.4 var(--sans);letter-spacing:0;color:var(--muted)}
+
+/* about */
+.about-text p{color:var(--muted);max-width:44rem}
+.about-text .lead{font-family:var(--display);font-weight:500;font-size:clamp(1.35rem,2.1vw,1.75rem);line-height:1.3;letter-spacing:-.018em;color:var(--text);margin-bottom:1.2em}
+.chips{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:1.8rem}
+.chips li{padding:.42rem .85rem;border:1px solid var(--line);border-radius:999px;background:var(--surface);font-size:.9rem;font-weight:500}
+.aside-note{color:var(--muted);font-size:.92rem;line-height:1.55}
+.aside-note b{display:block;margin-bottom:.5rem;color:var(--text)}
+
+/* focus cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.card{position:relative;display:flex;flex-direction:column;gap:1rem;padding:1.5rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);transition:transform .35s var(--ease),border-color .25s}
+.card:hover{transform:translateY(-4px);border-color:var(--line-strong)}
+.card .mono{color:var(--accent-text)}
+.card h3{font-size:1.4rem}
+.card p{margin:0;color:var(--muted);font-size:.97rem;line-height:1.55}
+.card-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--surface-2);color:var(--accent-text)}
+.card-icon svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.card.wide{grid-column:span 2}
+
+/* projects */
+.projects{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.project{display:flex;flex-direction:column;gap:.9rem;padding:1.6rem;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);text-decoration:none;transition:transform .35s var(--ease),border-color .25s}
+.project:hover{transform:translateY(-4px);border-color:var(--accent)}
+.project-top{display:flex;justify-content:space-between;align-items:center;color:var(--muted)}
+.project-top svg{width:18px;height:18px;transition:transform .3s var(--ease)}
+.project:hover .project-top svg{transform:translate(3px,-3px);color:var(--accent-text)}
+.project h3{font-family:var(--mono);font-weight:500;font-size:1.15rem;letter-spacing:-.01em}
+.project p{margin:0;color:var(--muted);font-size:.97rem;line-height:1.55}
+.tags{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:auto;padding-top:.4rem}
+.tags li{padding:.2rem .55rem;border-radius:6px;background:var(--surface-2);color:var(--muted);font-family:var(--mono);font-size:.72rem}
+
+/* publications */
+.pubs{border-top:1px solid var(--line)}
+.pub{display:grid;grid-template-columns:4.5rem minmax(0,1fr) auto;gap:1.2rem;align-items:start;padding:1.5rem .2rem;border-bottom:1px solid var(--line);transition:background .25s,padding .35s var(--ease)}
+.pub:hover{background:var(--surface);padding-left:1rem;padding-right:1rem}
+.pub-year{color:var(--accent-text);padding-top:.3rem}
+.pub h3{font-size:clamp(1.15rem,1.7vw,1.4rem);font-weight:600;line-height:1.25;letter-spacing:-.015em;margin-bottom:.5rem}
+.pub h3 a{text-decoration:none;background:linear-gradient(var(--accent),var(--accent)) 0 100%/0 1.5px no-repeat;transition:background-size .35s var(--ease)}
+.pub h3 a:hover{background-size:100% 1.5px}
+.pub-authors{margin:0 0 .3rem;color:var(--muted);font-size:.95rem;line-height:1.5}
+.pub-authors b{color:var(--text);font-weight:600}
+.pub-venue{margin:0;font-size:.93rem;line-height:1.5}
+.pub-kind{padding:.25rem .6rem;border:1px solid var(--line);border-radius:6px;color:var(--muted);white-space:nowrap;margin-top:.25rem}
+.pub-note{margin-top:1.2rem;color:var(--muted);font-size:.92rem}
+.pub-note a{color:var(--accent-text)}
+
+/* timeline */
+.timeline{position:relative}
+.tl{position:relative;display:grid;grid-template-columns:8.5rem minmax(0,1fr);gap:1.5rem;padding:0 0 2.2rem 1.6rem;border-left:1px solid var(--line)}
+.tl:last-child{padding-bottom:0}
+.tl::before{content:"";position:absolute;left:-5px;top:.45rem;width:9px;height:9px;border-radius:2.5px;background:var(--surface-2);border:1px solid var(--line-strong)}
+.tl.now::before{background:var(--accent);border-color:var(--accent)}
+.tl-when{color:var(--muted);padding-top:.25rem}
+.tl h3{font-size:1.35rem;margin-bottom:.2rem}
+.tl-role{margin:0 0 .5rem;font-weight:500}
+.tl p{color:var(--muted);font-size:.97rem;line-height:1.55;margin:0;max-width:40rem}
+.tl-list{margin-top:.7rem;display:grid;gap:.45rem}
+.tl-list li{display:flex;gap:.7rem;color:var(--muted);font-size:.97rem;line-height:1.5}
+.tl-list li::before{content:"";flex:none;width:5px;height:5px;margin-top:.62rem;border-radius:1.5px;background:var(--accent)}
+.tl-list b{color:var(--text);font-weight:600}
+.subhead{margin:2.6rem 0 1.4rem;color:var(--muted)}
+.subhead:first-child{margin-top:0}
+
+/* contact */
+.contact{padding-bottom:clamp(4rem,8vw,7rem)}
+.contact-box{position:relative;overflow:hidden;padding:clamp(2rem,5vw,4.5rem);border:1px solid var(--line);border-radius:calc(var(--radius) + 8px);background:var(--surface)}
+.contact-box::before{content:"";position:absolute;right:-20%;bottom:-70%;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent);pointer-events:none}
+.contact-box h2{position:relative;font-size:clamp(2.2rem,5.4vw,4.4rem);letter-spacing:-.04em;max-width:14ch;margin-bottom:1.2rem}
+.contact-box > p{position:relative;color:var(--muted);max-width:34rem;margin-bottom:2rem}
+.links{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+.link{display:flex;flex-direction:column;gap:1.6rem;padding:1.2rem;border:1px solid var(--line);border-radius:14px;background:var(--bg);text-decoration:none;transition:border-color .25s,transform .3s var(--ease)}
+.link:hover{border-color:var(--accent);transform:translateY(-3px)}
+.link-top{display:flex;justify-content:space-between;color:var(--muted)}
+.link-top svg{width:17px;height:17px;transition:transform .3s var(--ease)}
+.link:hover .link-top svg{transform:translate(3px,-3px);color:var(--accent-text)}
+.link strong{display:block;font-family:var(--display);font-size:1.2rem;font-weight:600;line-height:1.2;letter-spacing:-.015em;margin-bottom:.25rem}
+.link small{display:block;color:var(--muted);font-size:.85rem;overflow-wrap:anywhere}
+
+footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--muted);font-size:.88rem}
+.footer-inner{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.5rem 2rem}
+.footer-inner p{margin:0}
+
+@media (max-width:960px){
+  .nav{display:none}
+  .hero-grid{grid-template-columns:1fr}
+  .section-head,.section-body{grid-template-columns:1fr;gap:1rem}
+  .section-body > :only-child,.full{grid-column:1}
+  .cards{grid-template-columns:1fr 1fr}
+  .links{grid-template-columns:1fr 1fr}
+  .facts{grid-template-columns:1fr 1fr}
+  .fact:nth-child(3){border-left:0}
+  .fact:nth-child(n+3){border-top:1px solid var(--line)}
+}
+@media (max-width:640px){
+  body{font-size:1rem}
+  .cards,.projects{grid-template-columns:1fr}
+  .card.wide{grid-column:auto}
+  .pub{grid-template-columns:1fr;gap:.5rem}
+  .pub-kind{justify-self:start}
+  .tl{grid-template-columns:1fr;gap:.3rem}
+  .hero-cta .btn{flex:1 1 100%;justify-content:center}
+  .header-actions .btn{display:none}
+  .fact{padding:1.1rem}
+  .status{border-radius:14px;align-items:flex-start;line-height:1.5}
+  .status i{margin-top:.45rem;flex:none}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .js .reveal{opacity:1;transform:none}
+}
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="i-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M8 7h9v9"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.800A9 9 0 1 1 11.200 3a7 7 0 0 0 9.800 9.800Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2.500V5M12 19v2.500M2.500 12H5M19 12h2.500M5.300 5.300 7 7M17 17l1.700 1.700M18.700 5.300 17 7M7 17l-1.700 1.700"/></symbol>
+  </defs>
+</svg>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="#top" aria-label="Muhammed Emin Ozturk: back to top">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      M. Emin Ozturk
+    </a>
+    <nav class="nav" aria-label="Primary">
+      <a href="#about">About</a>
+      <a href="#focus">Focus</a>
+      <a href="#projects">Open source</a>
+      <a href="#publications">Publications</a>
+      <a href="#background">Background</a>
+    </nav>
+    <div class="header-actions">
+      <button class="icon-btn theme-toggle" type="button" aria-pressed="true" aria-label="Switch to light background" title="Light or dark background">
+        <svg class="i-moon" aria-hidden="true"><use href="#i-moon"/></svg>
+        <svg class="i-sun" aria-hidden="true"><use href="#i-sun"/></svg>
+      </button>
+      <a class="btn btn-primary btn-sm" href="#contact">Get in touch</a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <p class="status mono reveal"><i aria-hidden="true"></i>MTS Software Engineer · AMD · Santa Clara, CA</p>
+          <h1 class="reveal" style="--d:.06s">GPU performance engineering for <span>AI &amp; HPC</span></h1>
+          <p class="hero-lede reveal" style="--d:.12s">I'm <strong>Muhammed Emin Ozturk</strong>. I work on making GPU kernels fast: GEMM kernel selection and scheduling, performance profiling, and roofline analysis on AMD Instinct GPUs, with a research background in high-performance computing.</p>
+          <div class="hero-cta reveal" style="--d:.18s">
+            <a class="btn btn-primary" href="#publications">Read my research</a>
+            <a class="btn btn-ghost" href="https://github.com/ozturkosu" target="_blank" rel="noopener">GitHub <svg aria-hidden="true"><use href="#i-out"/></svg></a>
+          </div>
+        </div>
+
+        <figure class="panel reveal" style="--d:.15s;margin:0" aria-label="Decorative animation of matrix tiles being scheduled">
+          <div class="panel-bar mono"><span class="panel-dots" aria-hidden="true"><i></i><i></i><i></i></span><span>gemm · tile schedule</span></div>
+          <div class="panel-body"><canvas id="tiles" width="640" height="440" aria-hidden="true"></canvas></div>
+          <figcaption class="panel-foot mono"><span>M × N → tiles → <b>streams</b></span><span>illustration</span></figcaption>
+        </figure>
+      </div>
+
+      <dl class="facts reveal">
+        <div class="fact"><dt class="mono">Now</dt><dd>AMD<small>MTS Software Engineer</small></dd></div>
+        <div class="fact"><dt class="mono">Research</dt><dd>6 publications<small>IPDPS, ISC, HiPC, SC</small></dd></div>
+        <div class="fact"><dt class="mono">Graduate school</dt><dd>Utah · Ohio State<small>Computer Science</small></dd></div>
+        <div class="fact"><dt class="mono">Internships</dt><dd>IBM Research · Intel AI<small>Berkeley Lab · AMD Research</small></dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="section" id="about">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="mono"><b>01</b> / About</p>
+        <h2>From numerical solvers to GPU kernels</h2>
+      </div>
+      <div class="section-body">
+        <aside class="aside-note reveal">
+          <b>Research interests</b>
+          High-performance computing, GPU optimization, deep learning systems, fault tolerance, computer architecture, and performance portability.
+        </aside>
+        <div class="about-text reveal" style="--d:.08s">
+          <p class="lead">I'm an MTS Software Engineer at AMD, where I focus on the performance of GPU kernels that sit underneath modern AI workloads.</p>
+          <p>My graduate research was in high-performance computing. At The Ohio State University I worked with Prof. Gagan Agrawal in the Data-Intensive and High-Performance Computing Research Group on detecting soft errors in iterative solvers. I then moved to the University of Utah to work with Prof. P. Sadayappan on performance portability and tensor computations on accelerators.</p>
+          <p>Along the way I interned at IBM T. J. Watson Research Center, Intel AI, Lawrence Berkeley National Laboratory, and AMD Research. I hold a B.S. in Computer Engineering from Bilkent University.</p>
+          <ul class="chips" aria-label="Topics">
+            <li>GEMM kernels</li><li>Kernel scheduling</li><li>Roofline analysis</li><li>ROCm</li><li>Tensor contractions</li><li>Soft-error detection</li><li>Distributed training</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="focus">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="mono"><b>02</b> / Focus</p>
+        <h2>What I work on</h2>
+      </div>
+      <div class="cards">
+        <article class="card wide reveal">
+          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+          <p class="mono">GPU kernels</p>
+          <h3>GEMM kernel selection &amp; scheduling</h3>
+          <p>Matrix multiplication dominates AI compute. Stream-K++ adapts GPU GEMM kernel selection and scheduling to the workload, using Bloom filters to pick configurations efficiently.</p>
+        </article>
+        <article class="card reveal" style="--d:.06s">
+          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18"/><path d="M4 17 10 9l4 3 6-8"/></svg></span>
+          <p class="mono">Performance analysis</p>
+          <h3>Profiling &amp; roofline modeling</h3>
+          <p>Tooling that profiles GPU kernels, builds hierarchical roofline models, and diagnoses hardware bottlenecks.</p>
+        </article>
+        <article class="card reveal">
+          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="6" cy="6" r="2.500"/><circle cx="18" cy="6" r="2.500"/><circle cx="12" cy="18" r="2.500"/><path d="M8 7.500 11 15.500M16 7.500 13 15.500M8.500 6h7"/></svg></span>
+          <p class="mono">Portability</p>
+          <h3>Performance portability</h3>
+          <p>A performance portability study built on tensor contraction benchmarks, published at IPDPSW 2023.</p>
+        </article>
+        <article class="card reveal" style="--d:.06s">
+          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 6v6c0 4.500 3.200 7.700 8 9 4.800-1.300 8-4.500 8-9V6l-8-3Z"/><path d="m9 12 2.200 2.200L15.200 10"/></svg></span>
+          <p class="mono">Resilience</p>
+          <h3>Soft-error detection</h3>
+          <p>Detecting silent data corruption in Krylov subspace methods (CG, GMRES, CR) by exploiting their numerical properties.</p>
+        </article>
+        <article class="card reveal" style="--d:.12s">
+          <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="6" rx="1.500"/><rect x="3" y="14" width="18" height="6" rx="1.500"/><path d="M7 7h.01M7 17h.01"/></svg></span>
+          <p class="mono">ML systems</p>
+          <h3>Distributed training</h3>
+          <p>Distributed BERT pre-training and fine-tuning with Intel-optimized TensorFlow on Xeon Scalable processors.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="projects">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="mono"><b>03</b> / Open source</p>
+        <h2>Tools I've built</h2>
+      </div>
+      <div class="projects">
+        <a class="project reveal" href="https://github.com/ozturkosu/per_opt" target="_blank" rel="noopener">
+          <div class="project-top mono"><span>Python · GitHub</span><svg aria-hidden="true"><use href="#i-out"/></svg></div>
+          <h3>per_opt</h3>
+          <p>A ROCm kernel performance analyzer in the style of Nsight Compute. It automates building and multi-pass profiling on AMD Instinct GPUs, builds a hierarchical roofline model, diagnoses bottlenecks, and generates an interactive HTML report.</p>
+          <ul class="tags"><li>rocprofv3</li><li>roofline</li><li>AMD Instinct</li><li>HTML reports</li></ul>
+        </a>
+        <a class="project reveal" style="--d:.08s" href="https://github.com/ozturkosu/Dispatcher-TileEngine-Benchmarking" target="_blank" rel="noopener">
+          <div class="project-top mono"><span>Python · GitHub</span><svg aria-hidden="true"><use href="#i-out"/></svg></div>
+          <h3>Dispatcher-TileEngine-Benchmarking</h3>
+          <p>An agent skill, with scripts and docs, for running correctness and coverage sweeps of the CK-Tile TileEngine to Dispatcher bridge on AMD GPUs, driven by real production GEMM shapes captured from hipBLASLt.</p>
+          <ul class="tags"><li>CK-Tile</li><li>hipBLASLt</li><li>GEMM</li><li>AI agents</li></ul>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="publications">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="mono"><b>04</b> / Publications</p>
+        <h2>Papers &amp; posters</h2>
+      </div>
+      <div class="section-body">
+        <div class="full">
+          <ol class="pubs">
+            <li class="pub reveal">
+              <span class="pub-year mono">2026</span>
+              <div>
+                <h3><a href="https://doi.org/10.1109/IPDPS65963.2026.00036" target="_blank" rel="noopener">Fast Algorithms for Scheduling Many-body Correlation Functions on Accelerators</a></h3>
+                <p class="pub-authors">Oguz Selvitopi, <b>Emin Ozturk</b>, Jie Chen, Ponnuswamy Sadayappan, Robert G. Edwards, Aydın Buluç</p>
+                <p class="pub-venue">IEEE International Parallel and Distributed Processing Symposium (IPDPS), pp. 307–320</p>
+              </div>
+              <span class="pub-kind mono">Conference</span>
+            </li>
+            <li class="pub reveal">
+              <span class="pub-year mono">2025</span>
+              <div>
+                <h3><a href="https://doi.org/10.1007/978-3-032-07612-0_37" target="_blank" rel="noopener">Stream-K++: Adaptive GPU GEMM Kernel Selection and Scheduling for AI Using Bloom Filters</a></h3>
+                <p class="pub-authors">Harisankar Sadasivan, <b>Muhammed Emin Ozturk</b>, Muhammad Osama, Chris Millette, Astha Rai, Maksim Podkorytov, John Afaganis, Carlus Huang, Jing Zhang, Jun Liu</p>
+                <p class="pub-venue">High Performance Computing (ISC High Performance), Lecture Notes in Computer Science, Springer, pp. 480–493</p>
+              </div>
+              <span class="pub-kind mono">Conference</span>
+            </li>
+            <li class="pub reveal">
+              <span class="pub-year mono">2023</span>
+              <div>
+                <h3><a href="https://doi.org/10.1109/IPDPSW59300.2023.00102" target="_blank" rel="noopener">A Performance Portability Study Using Tensor Contraction Benchmarks</a></h3>
+                <p class="pub-authors"><b>M. Emin Ozturk</b>, Omid Asudeh, Gerald Sabin, P. Sadayappan, Aravind Sukumaran-Rajam</p>
+                <p class="pub-venue">IEEE International Parallel and Distributed Processing Symposium Workshops (IPDPSW), pp. 591–600</p>
+              </div>
+              <span class="pub-kind mono">Workshop</span>
+            </li>
+            <li class="pub reveal">
+              <span class="pub-year mono">2020</span>
+              <div>
+                <h3>Distributed BERT Pre-Training &amp; Fine-Tuning with Intel Optimized TensorFlow on Intel Xeon Scalable Processors</h3>
+                <p class="pub-authors"><b>Muhammed Emin Ozturk</b>, Wei Wang, Maciej Szankin, L. Shao</p>
+                <p class="pub-venue">Research poster, International Conference for High Performance Computing, Networking, Storage and Analysis (SC20)</p>
+              </div>
+              <span class="pub-kind mono">Poster</span>
+            </li>
+            <li class="pub reveal">
+              <span class="pub-year mono">2020</span>
+              <div>
+                <h3><a href="https://easychair.org/publications/preprint/BmZG" target="_blank" rel="noopener">Handling Soft Errors in Krylov Subspace Methods by Exploiting Their Numerical Properties</a></h3>
+                <p class="pub-authors"><b>Muhammed Emin Ozturk</b>, Gagan Agrawal, Yukun Li, Ching-Shan Chou</p>
+                <p class="pub-venue">EasyChair Preprint 4382</p>
+              </div>
+              <span class="pub-kind mono">Preprint</span>
+            </li>
+            <li class="pub reveal">
+              <span class="pub-year mono">2018</span>
+              <div>
+                <h3><a href="https://doi.org/10.1109/HiPC.2018.00030" target="_blank" rel="noopener">A Novel Approach for Handling Soft Error in Conjugate Gradients</a></h3>
+                <p class="pub-authors"><b>Muhammed Emin Ozturk</b>, Marissa Renardy, Yukun Li, Gagan Agrawal, Ching-Shan Chou</p>
+                <p class="pub-venue">IEEE 25th International Conference on High Performance Computing (HiPC), pp. 193–202</p>
+              </div>
+              <span class="pub-kind mono">Conference</span>
+            </li>
+          </ol>
+          <p class="pub-note reveal">Full, up-to-date list on <a href="https://scholar.google.com/citations?user=O7ipWT8AAAAJ" target="_blank" rel="noopener">Google Scholar</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="background">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="mono"><b>05</b> / Background</p>
+        <h2>Experience &amp; education</h2>
+      </div>
+      <div class="section-body">
+        <div class="full">
+          <p class="subhead mono reveal">Experience</p>
+          <div class="timeline">
+            <article class="tl now reveal">
+              <span class="tl-when mono">Present</span>
+              <div>
+                <h3>AMD</h3>
+                <p class="tl-role">MTS Software Engineer · Santa Clara, CA</p>
+                <p>GPU kernel performance for AI workloads: GEMM kernel selection and scheduling, profiling, and roofline analysis on AMD Instinct GPUs.</p>
+              </div>
+            </article>
+            <article class="tl reveal">
+              <span class="tl-when mono">Internships</span>
+              <div>
+                <h3>Research internships</h3>
+                <ul class="tl-list">
+                  <li><span><b>AMD Research</b></span></li>
+                  <li><span><b>Lawrence Berkeley National Laboratory</b></span></li>
+                  <li><span><b>Intel AI</b> · Deep Learning Engineer Technical Intern, summer 2020. Distributed BERT training with the Intel TensorFlow team; presented as a research poster at SC20.</span></li>
+                  <li><span><b>IBM T. J. Watson Research Center</b> · Graduate research intern, summer 2019.</span></li>
+                </ul>
+              </div>
+            </article>
+          </div>
+
+          <p class="subhead mono reveal">Education</p>
+          <div class="timeline">
+            <article class="tl reveal">
+              <span class="tl-when mono">Graduate</span>
+              <div>
+                <h3>University of Utah</h3>
+                <p class="tl-role">Doctoral research, Computer Science · Kahlert School of Computing</p>
+                <p>Research assistant with Prof. P. Sadayappan. Performance portability, tensor contractions, and scheduling on accelerators.</p>
+              </div>
+            </article>
+            <article class="tl reveal">
+              <span class="tl-when mono">Graduate</span>
+              <div>
+                <h3>The Ohio State University</h3>
+                <p class="tl-role">Ph.D. student, Computer Science and Engineering</p>
+                <p>Graduate research assistant with Prof. Gagan Agrawal in the Data-Intensive and High-Performance Computing Research Group. Soft-error detection in iterative solvers.</p>
+              </div>
+            </article>
+            <article class="tl reveal">
+              <span class="tl-when mono">Undergraduate</span>
+              <div>
+                <h3>Bilkent University</h3>
+                <p class="tl-role">B.S., Computer Engineering · Ankara, Turkey</p>
+                <p>Senior-year research internships at Michigan State University (thread-parallel molecular dynamics on Intel Xeon Phi with Prof. Hasan Metin Aktulga) and the University of California, Santa Barbara.</p>
+              </div>
+            </article>
+          </div>
+
+          <p class="subhead mono reveal">Service</p>
+          <ul class="tl-list reveal">
+            <li><span><b>CGO 2024</b> · Artifact Evaluation Committee member</span></li>
+            <li><span><b>SC19</b> · Student volunteer</span></li>
+            <li><span><b>MICRO 2019</b> · Volunteer</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="contact" id="contact">
+    <div class="wrap">
+      <div class="contact-box reveal">
+        <p class="mono" style="position:relative;color:var(--accent-text);margin-bottom:1.2rem">06 / Contact</p>
+        <h2>Let's talk performance.</h2>
+        <p>The best way to reach me is LinkedIn. You can also find my code on GitHub and my papers on Google Scholar.</p>
+        <div class="links">
+          <a class="link" href="https://www.linkedin.com/in/m-emin-ozturk-11263944/" target="_blank" rel="noopener"><span class="link-top mono"><span>01</span><svg aria-hidden="true"><use href="#i-out"/></svg></span><span><strong>LinkedIn</strong><small>m-emin-ozturk</small></span></a>
+          <a class="link" href="https://github.com/ozturkosu" target="_blank" rel="noopener"><span class="link-top mono"><span>02</span><svg aria-hidden="true"><use href="#i-out"/></svg></span><span><strong>GitHub</strong><small>@ozturkosu</small></span></a>
+          <a class="link" href="https://scholar.google.com/citations?user=O7ipWT8AAAAJ" target="_blank" rel="noopener"><span class="link-top mono"><span>03</span><svg aria-hidden="true"><use href="#i-out"/></svg></span><span><strong>Google Scholar</strong><small>Publications</small></span></a>
+          <a class="link" href="https://orcid.org/0009-0001-3400-4195" target="_blank" rel="noopener"><span class="link-top mono"><span>04</span><svg aria-hidden="true"><use href="#i-out"/></svg></span><span><strong>ORCID</strong><small>0009-0001-3400-4195</small></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap footer-inner">
+    <p>© <span id="year">2026</span> Muhammed Emin Ozturk</p>
+    <p>Personal site. Views are my own and do not represent my employer.</p>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var doc = document, root = doc.documentElement, header = doc.querySelector('.site-header');
+  doc.getElementById('year').textContent = new Date().getFullYear();
+
+  // reveal on scroll
+  var items = [].slice.call(doc.querySelectorAll('.reveal'));
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function(es){ es.forEach(function(e){ if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }); }, { threshold: 0.1, rootMargin: '0px 0px -5% 0px' });
+    items.forEach(function(el){ io.observe(el); });
+  } else { items.forEach(function(el){ el.classList.add('in'); }); }
+
+  function onScroll(){ header.classList.toggle('scrolled', window.scrollY > 8); }
+  window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+  // active nav link
+  var links = [].slice.call(doc.querySelectorAll('.nav a'));
+  if ('IntersectionObserver' in window) {
+    var spy = new IntersectionObserver(function(es){ es.forEach(function(e){ links.forEach(function(a){ if (a.getAttribute('href') === '#' + e.target.id) a.classList.toggle('active', e.isIntersecting); }); }); }, { rootMargin: '-45% 0px -50% 0px' });
+    links.forEach(function(a){ var s = doc.querySelector(a.getAttribute('href')); if (s) spy.observe(s); });
+  }
+
+  // theme
+  var btn = doc.querySelector('.theme-toggle'), meta = doc.querySelector('meta[name="theme-color"]'), timer, palette = {};
+  function readPalette(){
+    var cs = getComputedStyle(root);
+    palette = { a: cs.getPropertyValue('--accent').trim(), b: cs.getPropertyValue('--accent-2').trim(), cell: cs.getPropertyValue('--cell').trim() };
+  }
+  function applyTheme(t, save){
+    root.setAttribute('data-theme', t);
+    btn.setAttribute('aria-pressed', String(t === 'dark'));
+    btn.setAttribute('aria-label', t === 'dark' ? 'Switch to light background' : 'Switch to dark background');
+    if (meta) meta.setAttribute('content', t === 'dark' ? '#0B0C0E' : '#F4F2EC');
+    if (save) { try { localStorage.setItem('meo-theme', t); } catch (e) {} }
+    readPalette(); draw(lastT);
+  }
+  btn.addEventListener('click', function(){
+    root.classList.add('theme-anim'); clearTimeout(timer);
+    timer = setTimeout(function(){ root.classList.remove('theme-anim'); }, 450);
+    applyTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
+  });
+
+  // tile-schedule illustration (purely decorative)
+  var cv = doc.getElementById('tiles'), ctx = cv.getContext('2d'), COLS = 20, ROWS = 12, lastT = 0, running = false, raf;
+  var seed = []; for (var i = 0; i < COLS * ROWS; i++) seed.push((Math.sin(i * 12.9898) * 43758.5453) % 1);
+  function size(){
+    var r = cv.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (!r.width) return;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    draw(lastT);
+  }
+  function rr(x, y, w, h, r){ ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function draw(t){
+    lastT = t;
+    var W = cv.width, H = cv.height, gap = Math.max(2, W * 0.008), cw = (W - gap * (COLS - 1)) / COLS, ch = (H - gap * (ROWS - 1)) / ROWS, rad = Math.min(cw, ch) * 0.22;
+    ctx.clearRect(0, 0, W, H);
+    for (var j = 0; j < ROWS; j++) for (var i = 0; i < COLS; i++) {
+      var x = i * (cw + gap), y = j * (ch + gap), s = Math.abs(seed[j * COLS + i]);
+      // two waves sweeping diagonally: full tiles being claimed, then the leftover "stream" work
+      var p1 = (i + j * 0.7) / (COLS + ROWS * 0.7) - t * 0.00009;
+      var p2 = (i * 0.5 - j) / (COLS * 0.5 + ROWS) + t * 0.00006;
+      var v1 = Math.pow(Math.max(0, Math.sin(p1 * Math.PI * 2 * 1.5 + s * 0.6)), 8);
+      var v2 = Math.pow(Math.max(0, Math.sin(p2 * Math.PI * 2 * 1.2 + s * 2)), 14) * 0.85;
+      rr(x, y, cw, ch, rad); ctx.globalAlpha = 1; ctx.fillStyle = palette.cell; ctx.fill();
+      if (v1 > 0.02) { rr(x, y, cw, ch, rad); ctx.globalAlpha = Math.min(1, v1 * (0.55 + s * 0.45)); ctx.fillStyle = palette.a; ctx.fill(); }
+      if (v2 > 0.02) { rr(x, y, cw, ch, rad); ctx.globalAlpha = Math.min(1, v2); ctx.fillStyle = palette.b; ctx.fill(); }
+    }
+    ctx.globalAlpha = 1;
+  }
+  function loop(t){ draw(t); if (running) raf = requestAnimationFrame(loop); }
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  readPalette(); applyTheme(root.getAttribute('data-theme') === 'light' ? 'light' : 'dark', false);
+  size(); window.addEventListener('resize', size);
+  if (reduce) { draw(42000); }
+  else if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function(es){ running = es[0].isIntersecting; cancelAnimationFrame(raf); if (running) raf = requestAnimationFrame(loop); }).observe(cv);
+  } else { running = true; raf = requestAnimationFrame(loop); }
+})();
+</script>
+</body>
+</html>

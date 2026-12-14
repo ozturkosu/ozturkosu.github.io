@@ -231,6 +231,7 @@ section[id]{scroll-margin-top:84px}
 .contact-box h2{position:relative;font-size:clamp(2.2rem,5.4vw,4.4rem);letter-spacing:-.04em;max-width:14ch;margin-bottom:1.2rem}
 .contact-box > p{position:relative;color:var(--muted);max-width:34rem;margin-bottom:2rem}
 .links{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
+.tut{grid-template-columns:repeat(2,1fr)}
 .link{display:flex;flex-direction:column;gap:1.6rem;padding:1.2rem;border:1px solid var(--line);border-radius:14px;background:var(--bg);text-decoration:none;transition:border-color .25s,transform .3s var(--ease)}
 .link:hover{border-color:var(--accent);transform:translateY(-3px)}
 .link-top{display:flex;justify-content:space-between;color:var(--muted)}
@@ -304,7 +305,7 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
       <a href="#about">About</a>
       <a href="#research">Research</a>
       <a href="#opensource">Open source</a>
-      <a href="#tutorial">Tutorial</a>
+      <a href="#tutorial">Tutorials</a>
       <a href="#publications">Publications</a>
       <a href="#talks">Talks</a>
       <a href="#background">Background</a>
@@ -488,14 +489,15 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
   <section class="section" id="tutorial">
     <div class="wrap">
       <div class="section-head reveal">
-        <p class="mono"><b>04</b> / Tutorial</p>
-        <h2>CK Tile Dispatcher, explained</h2>
+        <p class="mono"><b>04</b> / Tutorials</p>
+        <h2>Interactive guides</h2>
       </div>
       <div class="section-body">
         <div class="full txt">
-          <p class="reveal">An interactive guide to the Dispatcher in the public Composable Kernel library: how it is built and how it chooses a GEMM kernel for a given problem, with step-by-step figures, a glossary and an in-page simulator. It runs in the browser.</p>
-          <div class="links reveal" style="grid-template-columns:minmax(0,24rem)">
-            <a class="link" href="https://ozturkosu.github.io/dispatcher-design/" target="_blank" rel="noopener"><span class="link-top mono"><span>Tutorial</span><svg aria-hidden="true"><use href="#i-out"/></svg></span><span><strong>CK Tile Dispatcher design</strong><small>ozturkosu.github.io/dispatcher-design</small></span></a>
+          <p class="reveal">Two guides that run in the browser. The first explains the Dispatcher in the public Composable Kernel library: how it is built and how it chooses a GEMM kernel for a given problem, with step-by-step figures, a glossary and an in-page simulator. The second is a 26-week study plan for MLIR, from compiler basics to research level, with a curated list of resources and videos.</p>
+          <div class="links tut reveal">
+            <a class="link" href="https://ozturkosu.github.io/dispatcher-design/" target="_blank" rel="noopener"><span class="link-top mono"><span>01</span><svg aria-hidden="true"><use href="#i-out"/></svg></span><span><strong>CK Tile Dispatcher design</strong><small>ozturkosu.github.io/dispatcher-design</small></span></a>
+            <a class="link" href="https://ozturkosu.github.io/mlir-phd-path/e0f00673dbd6bbe3e08dfa51/" target="_blank" rel="noopener"><span class="link-top mono"><span>02</span><svg aria-hidden="true"><use href="#i-out"/></svg></span><span><strong>MLIR from zero to PhD level</strong><small>ozturkosu.github.io/mlir-phd-path</small></span></a>
           </div>
         </div>
       </div>

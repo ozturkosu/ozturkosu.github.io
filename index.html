@@ -176,6 +176,7 @@ section[id]{scroll-margin-top:84px}
 .pills a:hover{border-color:var(--accent);color:var(--accent-text)}
 .pills svg{width:13px;height:13px}
 .txt a{color:var(--accent-text);text-underline-offset:3px}
+.txt a.link{color:inherit}
 .txt > p{color:var(--muted);max-width:52rem}
 .dirs{display:grid;grid-template-columns:1fr;gap:1rem;margin-bottom:1.4rem}
 .dirs li{padding:1.4rem;border:1px solid var(--line);border-radius:16px}
@@ -229,7 +230,7 @@ section[id]{scroll-margin-top:84px}
 .contact-box::before{content:"";position:absolute;right:-20%;bottom:-70%;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(closest-side,var(--glow),transparent);pointer-events:none}
 .contact-box h2{position:relative;font-size:clamp(2.2rem,5.4vw,4.4rem);letter-spacing:-.04em;max-width:14ch;margin-bottom:1.2rem}
 .contact-box > p{position:relative;color:var(--muted);max-width:34rem;margin-bottom:2rem}
-.links{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem}
+.links{position:relative;display:grid;grid-template-columns:repeat(4,1fr);gap:.8rem}
 .link{display:flex;flex-direction:column;gap:1.6rem;padding:1.2rem;border:1px solid var(--line);border-radius:14px;background:var(--bg);text-decoration:none;transition:border-color .25s,transform .3s var(--ease)}
 .link:hover{border-color:var(--accent);transform:translateY(-3px)}
 .link-top{display:flex;justify-content:space-between;color:var(--muted)}
@@ -303,6 +304,7 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
       <a href="#about">About</a>
       <a href="#research">Research</a>
       <a href="#opensource">Open source</a>
+      <a href="#tutorial">Tutorial</a>
       <a href="#publications">Publications</a>
       <a href="#talks">Talks</a>
       <a href="#background">Background</a>
@@ -483,10 +485,27 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
     </div>
   </section>
 
+  <section class="section" id="tutorial">
+    <div class="wrap">
+      <div class="section-head reveal">
+        <p class="mono"><b>04</b> / Tutorial</p>
+        <h2>CK Tile Dispatcher, explained</h2>
+      </div>
+      <div class="section-body">
+        <div class="full txt">
+          <p class="reveal">An interactive guide to the Dispatcher in the public Composable Kernel library: how it is built and how it chooses a GEMM kernel for a given problem, with step-by-step figures, a glossary and an in-page simulator. It runs in the browser.</p>
+          <div class="links reveal" style="grid-template-columns:minmax(0,24rem)">
+            <a class="link" href="https://ozturkosu.github.io/dispatcher-design/" target="_blank" rel="noopener"><span class="link-top mono"><span>Tutorial</span><svg aria-hidden="true"><use href="#i-out"/></svg></span><span><strong>CK Tile Dispatcher design</strong><small>ozturkosu.github.io/dispatcher-design</small></span></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="publications">
     <div class="wrap">
       <div class="section-head reveal">
-        <p class="mono"><b>04</b> / Publications</p>
+        <p class="mono"><b>05</b> / Publications</p>
         <h2>Papers</h2>
       </div>
       <div class="section-body">
@@ -577,7 +596,7 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
   <section class="section" id="talks">
     <div class="wrap">
       <div class="section-head reveal">
-        <p class="mono"><b>05</b> / Talks</p>
+        <p class="mono"><b>06</b> / Talks</p>
         <h2>Talks, training and review</h2>
       </div>
       <div class="section-body">
@@ -598,7 +617,7 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
   <section class="section" id="background">
     <div class="wrap">
       <div class="section-head reveal">
-        <p class="mono"><b>06</b> / Background</p>
+        <p class="mono"><b>07</b> / Background</p>
         <h2>Experience &amp; education</h2>
       </div>
       <div class="section-body">
@@ -726,11 +745,12 @@ footer{border-top:1px solid var(--line);padding:1.6rem 0 2.2rem;color:var(--mute
       <div class="contact-box reveal">
         <p class="mono" style="position:relative;color:var(--accent-text);margin-bottom:1.2rem">Contact</p>
         <h2>Get in touch</h2>
-        <p>The best way to reach me is LinkedIn. My code is on GitHub and my papers are on Google Scholar.</p>
+        <p>The best way to reach me is email or LinkedIn. My code is on GitHub and my papers are on Google Scholar.</p>
         <div class="links">
-          <a class="link" href="https://www.linkedin.com/in/muhammed-emin-ozturk-11263944/" target="_blank" rel="noopener"><span class="link-top mono"><span>01</span><svg aria-hidden="true"><use href="#i-out"/></svg></span><span><strong>LinkedIn</strong><small>muhammed-emin-ozturk</small></span></a>
-          <a class="link" href="https://github.com/ozturkosu" target="_blank" rel="noopener"><span class="link-top mono"><span>02</span><svg aria-hidden="true"><use href="#i-out"/></svg></span><span><strong>GitHub</strong><small>@ozturkosu</small></span></a>
-          <a class="link" href="https://scholar.google.com/citations?user=O7ipWT8AAAAJ" target="_blank" rel="noopener"><span class="link-top mono"><span>03</span><svg aria-hidden="true"><use href="#i-out"/></svg></span><span><strong>Google Scholar</strong><small>Publications</small></span></a>
+          <a class="link" href="mailto:ozturk.osu@gmail.com"><span class="link-top mono"><span>01</span><svg aria-hidden="true"><use href="#i-out"/></svg></span><span><strong>Email</strong><small>ozturk.osu@gmail.com</small></span></a>
+          <a class="link" href="https://www.linkedin.com/in/muhammed-emin-ozturk-11263944/" target="_blank" rel="noopener"><span class="link-top mono"><span>02</span><svg aria-hidden="true"><use href="#i-out"/></svg></span><span><strong>LinkedIn</strong><small>muhammed-emin-ozturk</small></span></a>
+          <a class="link" href="https://github.com/ozturkosu" target="_blank" rel="noopener"><span class="link-top mono"><span>03</span><svg aria-hidden="true"><use href="#i-out"/></svg></span><span><strong>GitHub</strong><small>@ozturkosu</small></span></a>
+          <a class="link" href="https://scholar.google.com/citations?user=O7ipWT8AAAAJ" target="_blank" rel="noopener"><span class="link-top mono"><span>04</span><svg aria-hidden="true"><use href="#i-out"/></svg></span><span><strong>Google Scholar</strong><small>Publications</small></span></a>
         </div>
       </div>
     </div>
